@@ -44,8 +44,8 @@ también debe instalar la aplicación en la pantalla de inicio y autorizar los a
 
 - El acceso está en `admin.html`.
 - Los usuarios inician sesión con cédula y contraseña. La cédula se convierte en
-  una cuenta interna; no se almacena en la URL ni se envía como dirección
-  visible a terceros.
+  una cuenta interna con correo `c<cédula>@newstyle.local`; no se almacena en la
+  URL ni se envía como dirección visible a terceros.
 - Cada cuenta debe existir en Supabase Auth y tener un registro activo en
   `public.staff_profiles`.
 - La primera contraseña puede ser temporal y el usuario debe cambiarla al entrar.
@@ -69,7 +69,7 @@ usan una dirección interna y no un correo externo.
 ### Configuración manual de cuentas
 
 1. En Supabase Auth, crea la cuenta con el correo interno
-   `<cédula>@newstyle.local` y una contraseña temporal.
+   `c<cédula>@newstyle.local` y una contraseña temporal.
 2. Copia el UUID de la cuenta creada.
 3. Inserta el perfil en `public.staff_profiles` con:
 

@@ -99,7 +99,7 @@ loginForm.addEventListener("submit", async (event) => {
     if (!/^[0-9]{5,12}$/.test(cedula) || password.length < 8) {
       throw new Error("Revisa la cédula y utiliza una contraseña de al menos 8 caracteres.");
     }
-    const email = `${cedula}@newstyle.local`;
+    const email = `c${cedula}@newstyle.local`;
     const login = await db.auth.signInWithPassword({
       email,
       password,
