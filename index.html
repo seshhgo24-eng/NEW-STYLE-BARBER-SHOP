@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f8fc" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="New Style" />
+    <title>NEW STYLE BARBER SHOP</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <script src="theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-brand" href="./" aria-label="New Style Barber Shop, inicio">
+        <img src="assets/logo.jpeg" alt="" />
+        <span>NEW STYLE<small>BARBER SHOP</small></span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar a modo oscuro">
+        <span class="theme-icon" aria-hidden="true">☾</span>
+        <span class="theme-label">Modo oscuro</span>
+      </button>
+    </header>
+    <main id="app">
+      <section id="info-view" class="view active">
+        <div class="info-shell">
+          <header class="hero">
+            <div class="hero-copy">
+              <span class="eyebrow"><span></span> TU BARBERÍA DE CONFIANZA</span>
+              <h1>Tu estilo.<br /><em>Tu momento.</em></h1>
+              <p>Un buen corte comienza aquí. Elige tu servicio y reserva tu próximo turno en pocos pasos.</p>
+              <button id="open-reservation" class="primary-button hero-button" type="button">
+                Agendar mi cita <span aria-hidden="true">↗</span>
+              </button>
+              <div class="hero-note"><span aria-hidden="true">✦</span> Atención personalizada con Ender</div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="art-caption">ESTILO <span>•</span> PRECISIÓN <span>•</span> ACTITUD</div>
+              <div class="brand-mark"><img src="assets/logo.jpeg" alt="" /></div>
+              <div class="art-signature"><span>NEW STYLE</span><strong>Hecho para ti.</strong></div>
+            </div>
+          </header>
+
+          <div class="section-intro">
+            <div><span class="eyebrow">CONOCE EL ESPACIO</span><h2>Todo lo que necesitas saber.</h2></div>
+            <p>Tu próxima visita empieza aquí.</p>
+          </div>
+          <div class="info-layout">
+          <section class="content-card details-card">
+            <div class="card-heading"><span class="card-number">01 / VISÍTANOS</span><h2>Estamos cerca de ti.</h2></div>
+            <div class="info-grid">
+              <div class="info-row">
+                <span class="info-icon" aria-hidden="true">↗</span>
+                <div>
+                  <strong>Dirección</strong>
+                  <p>Barrio La Cruz Calle 3 Detras De La Cancha Techada.</p>
+                </div>
+              </div>
+              <div class="info-row">
+                <span class="info-icon" aria-hidden="true">◷</span>
+                <div>
+                  <strong>Horarios</strong>
+                  <p>Lunes a sábado de 9:00 am a 7:00 pm</p>
+                </div>
+              </div>
+              <div class="info-row">
+                <span class="info-icon" aria-hidden="true">✆</span>
+                <div>
+                  <strong>Contacto</strong>
+                  <p><a href="https://wa.me/584164562717">+58 416-4562717</a></p>
+                </div>
+              </div>
+            </div>
+
+            <a class="secondary-button" href="https://www.google.com/maps/search/?api=1&query=Barrio%20La%20Cruz%20Calle%203%20Detras%20De%20La%20Cancha%20Techada" target="_blank" rel="noreferrer">
+              ¿Cómo llegar?
+            </a>
+          </section>
+
+          <section class="content-card services-card">
+            <div class="card-heading"><span class="card-number">02 / LA CARTA</span><h2>Nuestros servicios.</h2></div>
+            <p class="card-description">Los detalles hacen la diferencia.</p>
+            <div class="service-list" id="info-services"></div>
+            <p class="service-footnote">Precios expresados en dólares estadounidenses.</p>
+          </section>
+          </div>
+          <details class="install-guide" id="install-guide">
+            <summary><span>✦</span> Instalar en mi teléfono</summary>
+            <p>Ten New Style a mano desde tu pantalla de inicio.</p>
+            <button class="secondary-button install-button" id="install-button" type="button" hidden>Instalar aplicación</button>
+            <p><strong>Android:</strong> en Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Agregar a pantalla principal».</p>
+            <p><strong>iPhone:</strong> en Safari, toca Compartir y luego «Añadir a pantalla de inicio».</p>
+            <p id="install-status" role="status"></p>
+          </details>
+          <footer class="site-footer"><span>NEW STYLE BARBER SHOP</span><span>ESTILO QUE SE NOTA.</span></footer>
+        </div>
+      </section>
+
+      <section id="reservation-view" class="view">
+        <div class="reservation-shell">
+          <header class="reservation-header">
+            <button id="close-reservation" class="round-button" type="button" aria-label="Volver a la página principal">←</button>
+            <div>
+              <span class="brand-kicker">TU PRÓXIMO CORTE EMPIEZA AQUÍ</span>
+              <h1>Reserva tu cita</h1>
+              <p>A tu ritmo. Elige tu servicio y encuentra tu momento.</p>
+            </div>
+          </header>
+
+          <div class="progress-track" aria-label="Progreso de reserva">
+            <span id="progress-bar"></span>
+          </div>
+          <p id="restore-status" class="payment-note" role="status"></p>
+          <button id="restore-retry" class="rate-retry" type="button" hidden>Reintentar recuperación de reserva</button>
+          <button id="restart-booking" class="rate-retry" type="button" hidden>Elegir otro horario</button>
+          <a id="hold-expired-help" class="secondary-button" href="https://wa.me/584164562717" target="_blank" rel="noopener noreferrer" hidden>Contactar a Ender por WhatsApp</a>
+
+          <section class="booking-section" id="service-section">
+            <div class="section-heading">
+              <span class="step-number">1</span>
+              <h2>Selecciona el servicio</h2>
+            </div>
+            <div class="service-options" id="booking-services"></div>
+          </section>
+
+          <section class="booking-section collapsed" id="barber-section" aria-hidden="true">
+            <div class="section-heading">
+              <span class="step-number">2</span>
+              <h2>Barbero y fecha</h2>
+            </div>
+
+            <label class="field-label" for="barber-select">Selecciona el barbero</label>
+            <select id="barber-select">
+              <option value="Ender Sira">Ender Sira</option>
+            </select>
+
+            <p class="field-label">Selecciona el día <span>(Máx. 7 días)</span></p>
+            <p class="date-hint">Desliza para ver más días →</p>
+            <div class="date-strip" id="date-strip"></div>
+          </section>
+
+          <section class="booking-section time-section collapsed" id="time-section" aria-hidden="true">
+            <div class="section-heading">
+              <span class="step-number">3</span>
+              <h2>Elige tu horario</h2>
+            </div>
+            <div class="time-grid" id="time-grid"></div>
+          </section>
+
+          <section class="booking-section collapsed" id="data-section" aria-hidden="true">
+            <div class="section-heading">
+              <span class="step-number">4</span>
+              <h2>Tus datos</h2>
+            </div>
+            <div class="form-grid">
+              <label>
+                Nombre
+                <input id="customer-name" type="text" autocomplete="name" placeholder="Tu nombre" />
+              </label>
+              <label>
+                Teléfono
+                <input id="customer-phone" type="tel" autocomplete="tel" placeholder="+58..." />
+              </label>
+            </div>
+            <p class="payment-note">Aparta el horario hasta por 30 minutos, o hasta la hora de la cita, para finalizarla.</p>
+            <button id="reserve-slot" class="primary-button reserve-button" type="button" disabled>Apartar y continuar</button>
+            <p id="reservation-status" class="payment-note" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="booking-section collapsed" id="payment-section" aria-hidden="true">
+            <div class="section-heading">
+              <span class="step-number">5</span>
+              <h2>Método de pago</h2>
+            </div>
+            <p id="hold-timer" class="payment-note"></p>
+            <div class="payment-options">
+              <button class="payment-option" type="button" data-payment="Pago móvil">
+                <strong>Pago móvil</strong>
+                <small>Enviar datos del pago</small>
+              </button>
+              <button class="payment-option" type="button" data-payment="Efectivo">
+                <strong>Efectivo</strong>
+                <small>Pago en el establecimiento</small>
+              </button>
+            </div>
+            <div class="mobile-payment-details" id="mobile-payment-details" hidden>
+              <p class="payment-total">Monto total: <strong id="payment-total"></strong></p>
+              <p class="payment-note" id="exchange-rate-status" role="status">Consultando la tasa BCV...</p>
+              <button class="rate-retry" id="rate-retry" type="button" hidden>Reintentar consulta</button>
+              <p class="payment-note">Fuente: <a href="https://bcv.today/" target="_blank" rel="noopener noreferrer">BCV Today</a>, servicio independiente del BCV.</p>
+              <dl class="payment-details-list">
+                <div><dt>Banco</dt><dd>Mercantil</dd></div>
+                <div><dt>Teléfono</dt><dd>04164562717</dd></div>
+                <div><dt>Cédula</dt><dd>32152478</dd></div>
+                <div><dt>Titular</dt><dd>Ender Sira</dd></div>
+              </dl>
+              <label class="field-label" for="payment-reference">Número de referencia</label>
+              <input id="payment-reference" type="text" inputmode="numeric" autocomplete="off" maxlength="100" placeholder="Número de referencia del pago" />
+              <p class="payment-note">La barbería verificará el pago móvil.</p>
+            </div>
+            <label id="cash-consent-label" class="cash-consent" hidden>
+              <input id="cash-consent" type="checkbox" />
+              Me comprometo a pagar el servicio en efectivo en el establecimiento.
+            </label>
+          </section>
+
+          <aside class="booking-summary" id="booking-summary">
+            <div>
+              <span>Servicio</span>
+              <strong id="summary-service">No seleccionado</strong>
+            </div>
+            <div>
+              <span>Fecha y hora</span>
+              <strong id="summary-date">Selecciona una hora</strong>
+            </div>
+          </aside>
+
+          <button id="confirm-reservation" class="confirm-button" type="button" disabled>
+            Confirmar cita
+          </button>
+          <section id="confirmation-result" class="booking-section" role="status" hidden>
+            <h2>Cita agendada</h2>
+            <p id="confirmation-message"></p>
+            <a id="confirmation-whatsapp" class="secondary-button" target="_blank" rel="noopener noreferrer">Enviar detalles por WhatsApp</a>
+          </section>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script src="script.js"></script>
+    <script src="pwa.js"></script>
+  </body>
+</html>
