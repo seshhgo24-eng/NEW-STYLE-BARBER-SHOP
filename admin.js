@@ -111,10 +111,11 @@ loginForm.addEventListener("submit", async (event) => {
 
     const signup = await db.auth.signUp({ email, password });
     if (signup.error) {
-      if (login.error.message === "Invalid login credentials") {
-        throw new Error("La contraseña no es correcta o la cuenta todavía no está activada.");
-      }
-      throw signup.error;
+      throw new Error(
+        signup.error.message === "User already registered"
+          ? "La cuenta ya existe. Revisa la contraseña."
+          : "No se pudo activar la cuenta: " + signup.error.message,
+      );
     }
     if (!signup.data.session) {
       throw new Error("La cuenta fue creada, pero Supabase requiere confirmación de correo. En la configuración desactiva la confirmación de correo para cuentas internas.");
