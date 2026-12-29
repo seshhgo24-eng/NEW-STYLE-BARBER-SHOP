@@ -40,13 +40,44 @@ también debe instalar la aplicación en la pantalla de inicio y autorizar los a
 - El número de referencia y los datos del cliente no son visibles mediante la
   consulta pública de disponibilidad.
 
+## Panel privado
+
+- El acceso está en `admin.html`.
+- Los usuarios inician sesión con cédula y contraseña. La cédula se convierte en
+  una cuenta interna; no se almacena en la URL ni se envía como dirección
+  visible a terceros.
+- Cada cuenta debe existir en Supabase Auth y tener un registro activo en
+  `public.staff_profiles`.
+- La primera contraseña puede ser temporal y el usuario debe cambiarla al entrar.
+- `admin` puede gestionar servicios y precios. `ender` puede revisar citas,
+  pagos, cancelaciones y bloqueos, pero no editar servicios.
+
+### Configuración manual de cuentas
+
+1. En Supabase Auth, crea la cuenta con el correo interno
+   `<cédula>@newstyle.local` y una contraseña temporal.
+2. Copia el UUID de la cuenta creada.
+3. Inserta el perfil en `public.staff_profiles` con:
+
+```sql
+insert into public.staff_profiles
+  (id, cedula, display_name, role, active, password_changed)
+values
+  ('UUID-DE-AUTH', 'NUMEROS-SIN-CEDULA', 'Nombre', 'ender', true, false);
+```
+
+Usa `admin` solo para el propietario. No compartas contraseñas ni UUID en el
+chat ni los envíes al repositorio.
+
+## Avisos
+
+El panel puede solicitar permisos de notificaciones y renovar la agenda cada
+30 segundos. Esto muestra avisos mientras el panel está abierto o instalado.
+Los avisos push cerrados requieren una suscripción Web Push y una clave privada
+VAPID configurada en una Edge Function, y deben desplegarse después de publicar
+la app con HTTPS.
+
 ## Revisión manual
 
-Hasta implementar el panel privado, una persona autorizada puede revisar
-`booking_appointments` en el editor de tablas de Supabase. Tras comprobar el
-pago, puede cambiar `status` de `pending` a `confirmed`; para anular una cita
-puede cambiarlo a `cancelled`. Un cambio a `cancelled` libera el horario.
-No se deben compartir claves secretas ni usar una clave de servicio en la página.
-
-La aplicación todavía necesita un panel privado y protección contra reservas
-abusivas antes de publicarse para clientes.
+Usa el panel privado para confirmar o cancelar citas. La comprobación bancaria
+del Pago móvil sigue siendo manual: el panel no verifica transferencias.

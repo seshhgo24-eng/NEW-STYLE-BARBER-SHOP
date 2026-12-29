@@ -1,4 +1,4 @@
-const services = [
+let services = [
   { name: "Cejas", price: 0.5, duration: 15 },
   { name: "Pelo", price: 5, duration: 40 },
   { name: "Barba", price: 1, duration: 15 },
@@ -748,6 +748,28 @@ async function resumeBooking() {
   }
 }
 
+async function loadPublicServices() {
+  try {
+    const result = await bookingRpc("booking_public_services", {});
+    if (!Array.isArray(result)) throw new Error("Respuesta de servicios inválida");
+    const activeServices = result
+      .filter((item) => item && typeof item.name === "string" && Number.isFinite(Number(item.price_usd)) && Number.isInteger(Number(item.duration_minutes)))
+      .map((item) => ({
+        name: item.name,
+        price: Number(item.price_usd),
+        duration: Number(item.duration_minutes),
+      }));
+    if (!activeServices.length) throw new Error("No hay servicios activos");
+    services = activeServices;
+  } catch (error) {
+    console.warn("Se usarán los servicios locales:", error);
+  }
+  renderInfoServices();
+  renderBookingServices();
+  renderDates();
+  renderTimes();
+}
+
 restoreRetry.addEventListener("click", resumeBooking);
 restartBooking.addEventListener("click", () => {
   try {
@@ -760,10 +782,7 @@ restartBooking.addEventListener("click", () => {
   }
 });
 
-renderInfoServices();
-renderBookingServices();
-renderDates();
-renderTimes();
+loadPublicServices();
 loadExchangeRate();
 resumeBooking();
 window.setInterval(updateHoldTimer, 1000);
