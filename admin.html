@@ -67,9 +67,12 @@
       <section class="admin-panel active" data-panel="agenda">
         <div class="panel-heading">
           <div><span class="card-number">TODAS LAS CITAS</span><h2>Agenda</h2></div>
-          <label>Desde
-            <input id="agenda-from" type="date" />
-          </label>
+          <div class="agenda-actions">
+            <button id="new-manual-button" class="primary-button" type="button">Crear cita manual</button>
+            <label>Desde
+              <input id="agenda-from" type="date" />
+            </label>
+          </div>
         </div>
         <div id="appointments-list" class="appointment-list"></div>
       </section>
@@ -126,6 +129,43 @@
         </label>
         <p id="password-status" class="admin-status" role="alert"></p>
         <button class="primary-button" type="submit">Guardar contraseña</button>
+      </form>
+    </dialog>
+    <dialog id="manual-dialog">
+      <form id="manual-form" method="dialog">
+        <h2>Crear cita manual</h2>
+        <p>Usa esta opción para una llegada sin reserva o un corte que Ender atiende en persona.</p>
+        <label>Nombre del cliente
+          <input id="manual-name" type="text" autocomplete="name" maxlength="100" required />
+        </label>
+        <label>Teléfono
+          <input id="manual-phone" type="tel" autocomplete="tel" maxlength="25" placeholder="+58..." required />
+        </label>
+        <label>Servicio
+          <select id="manual-service" required></select>
+        </label>
+        <div class="manual-row">
+          <label>Fecha
+            <input id="manual-date" type="date" required />
+          </label>
+          <label>Hora
+            <input id="manual-time" type="time" min="09:00" max="18:45" step="900" required />
+          </label>
+        </div>
+        <label>Método de pago
+          <select id="manual-payment">
+            <option value="Efectivo">Efectivo en el establecimiento</option>
+            <option value="Pago móvil">Pago móvil</option>
+          </select>
+        </label>
+        <label id="manual-reference-label">Referencia de pago
+          <input id="manual-reference" type="text" maxlength="100" placeholder="Solo si es Pago móvil" />
+        </label>
+        <p id="manual-status" class="admin-status" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="close-manual-dialog" class="secondary-button" type="button">Cancelar</button>
+          <button class="primary-button" type="submit">Crear cita</button>
+        </div>
       </form>
     </dialog>
     <div id="toast" class="toast" role="status"></div>

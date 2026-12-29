@@ -51,6 +51,10 @@ también debe instalar la aplicación en la pantalla de inicio y autorizar los a
 - La primera contraseña puede ser temporal y el usuario debe cambiarla al entrar.
 - `admin` puede gestionar servicios y precios. `ender` puede revisar citas,
   pagos, cancelaciones y bloqueos, pero no editar servicios.
+- Ender puede crear citas manuales para clientes que llegan sin reserva. La cita
+  manual queda confirmada y ocupa el rango completo del servicio seleccionado.
+- Los bloqueos de horario ocupan desde la hora inicial hasta la hora final
+  elegida y impiden nuevas reservas dentro de ese rango.
 
 ## Activación por cédula
 

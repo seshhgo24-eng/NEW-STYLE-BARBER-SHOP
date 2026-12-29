@@ -334,6 +334,93 @@ function openServiceDialog(button = null) {
   serviceDialog.showModal();
 }
 
+async function openManualDialog() {
+  const manualDialog = document.querySelector("#manual-dialog");
+  const manualStatus = document.querySelector("#manual-status");
+  const manualService = document.querySelector("#manual-service");
+  manualStatus.textContent = "";
+  document.querySelector("#manual-name").value = "";
+  document.querySelector("#manual-phone").value = "";
+  document.querySelector("#manual-reference").value = "";
+  document.querySelector("#manual-payment").value = "Efectivo";
+  document.querySelector("#manual-reference-label").hidden = true;
+
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Caracas",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  document.querySelector("#manual-date").value = today;
+
+  try {
+    let services;
+    if (staff.role === "admin") {
+      services = await rpc("booking_admin_services");
+    } else {
+      services = await rpc("booking_public_services");
+      if (Array.isArray(services)) {
+        services = services.map((item) => ({ ...item, id: null, active: true }));
+      }
+    }
+    if (!Array.isArray(services)) throw new Error("No se pudieron cargar los servicios.");
+    const activeServices = services.filter((item) => item.active !== false);
+    manualService.innerHTML = activeServices.length
+      ? activeServices.map((item) => `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)} · ${item.duration_minutes} min · ${formatCurrency(item.price_usd)}</option>`).join("")
+      : `<option value="">No hay servicios disponibles</option>`;
+  } catch (error) {
+    manualStatus.textContent = error.message || "No se pudieron cargar los servicios.";
+  }
+  manualDialog.showModal();
+}
+
+document.querySelector("#new-manual-button").addEventListener("click", openManualDialog);
+document.querySelector("#close-manual-dialog").addEventListener("click", () => {
+  document.querySelector("#manual-dialog").close();
+});
+
+document.querySelector("#manual-payment").addEventListener("change", (event) => {
+  document.querySelector("#manual-reference-label").hidden = event.target.value !== "Pago móvil";
+});
+
+document.querySelector("#manual-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = document.querySelector("#manual-name").value.trim();
+  const phone = document.querySelector("#manual-phone").value.trim();
+  const service = document.querySelector("#manual-service").value;
+  const date = document.querySelector("#manual-date").value;
+  const time = document.querySelector("#manual-time").value;
+  const payment = document.querySelector("#manual-payment").value;
+  const reference = document.querySelector("#manual-reference").value.trim();
+  const status = document.querySelector("#manual-status");
+
+  if (!name || !phone || !service || !date || !time) {
+    status.textContent = "Completa todos los datos obligatorios.";
+    return;
+  }
+  if (payment === "Pago móvil" && !reference) {
+    status.textContent = "Indica la referencia del pago móvil.";
+    return;
+  }
+
+  status.textContent = "Creando cita...";
+  try {
+    await rpc("booking_admin_create_manual", {
+      p_service: service,
+      p_start: new Date(`${date}T${time}:00-04:00`).toISOString(),
+      p_name: name,
+      p_phone: phone,
+      p_payment_method: payment,
+      p_payment_reference: payment === "Pago móvil" ? reference : null,
+    });
+    document.querySelector("#manual-dialog").close();
+    showToast("Cita manual creada y confirmada.");
+    await loadAppointments();
+  } catch (error) {
+    status.textContent = error.message || "No se pudo crear la cita manual.";
+  }
+});
+
 document.querySelector("#new-service-button").addEventListener("click", () => openServiceDialog());
 document.querySelector("#close-service-dialog").addEventListener("click", () => serviceDialog.close());
 
