@@ -99,11 +99,27 @@ loginForm.addEventListener("submit", async (event) => {
     if (!/^[0-9]{5,12}$/.test(cedula) || password.length < 8) {
       throw new Error("Revisa la cédula y utiliza una contraseña de al menos 8 caracteres.");
     }
-    const { error } = await db.auth.signInWithPassword({
-      email: `${cedula}@newstyle.local`,
+    const email = `${cedula}@newstyle.local`;
+    const login = await db.auth.signInWithPassword({
+      email,
       password,
     });
-    if (error) throw error;
+    if (!login.error) {
+      await loadSession();
+      return;
+    }
+
+    const signup = await db.auth.signUp({ email, password });
+    if (signup.error) {
+      if (login.error.message === "Invalid login credentials") {
+        throw new Error("La contraseña no es correcta o la cuenta todavía no está activada.");
+      }
+      throw signup.error;
+    }
+    if (!signup.data.session) {
+      throw new Error("La cuenta fue creada, pero Supabase requiere confirmación de correo. En la configuración desactiva la confirmación de correo para cuentas internas.");
+    }
+    await rpc("staff_claim_pending", { p_cedula: cedula });
     await loadSession();
   } catch (error) {
     loginStatus.textContent = error.message || "No se pudo ingresar.";

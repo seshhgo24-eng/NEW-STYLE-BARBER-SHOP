@@ -52,6 +52,20 @@ también debe instalar la aplicación en la pantalla de inicio y autorizar los a
 - `admin` puede gestionar servicios y precios. `ender` puede revisar citas,
   pagos, cancelaciones y bloqueos, pero no editar servicios.
 
+## Activación por cédula
+
+Las cédulas autorizadas están configuradas en el proyecto Supabase como invitaciones
+privadas. Desde `/admin.html`, la primera vez que una persona autorizada ingresa:
+
+1. Escribe su cédula solo con números.
+2. Escribe la contraseña que desea crear.
+3. El sistema crea su cuenta privada y asigna su rol autorizado.
+
+La contraseña no se almacena en el repositorio ni se muestra al chat. Si
+Supabase tiene la confirmación de correo activada para registros nuevos, debe
+desactivarse en **Authentication → Settings → Email Auth** porque las cuentas
+usan una dirección interna y no un correo externo.
+
 ### Configuración manual de cuentas
 
 1. En Supabase Auth, crea la cuenta con el correo interno
