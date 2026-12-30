@@ -30,6 +30,11 @@ también debe instalar la aplicación en la pantalla de inicio y autorizar los a
 
 ## Reservas
 
+- Las citas públicas se muestran en horas exactas de una hora completa, desde las
+  6:00 AM hasta las 9:00 PM como última hora de inicio, con cierre a las 10:00 PM.
+  El servidor valida el rango y obliga a iniciar en punto (`:00`).
+- El cliente puede seleccionar varios servicios para una sola cita. La reserva
+  ocupa una sola hora completa y el total mostrado suma todos los servicios.
 - Los horarios se consultan en Supabase y se actualizan cada 30 segundos.
 - Al apartar un horario, el cliente dispone de hasta 30 minutos para finalizar
   la cita. Un apartado vencido se libera al consultar o intentar reservar.

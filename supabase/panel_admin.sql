@@ -3,6 +3,9 @@ create extension if not exists pgcrypto;
 alter table public.booking_appointments
   add column if not exists price_usd numeric(10,2);
 
+alter table public.booking_appointments
+  drop constraint if exists booking_appointments_service_check;
+
 create table if not exists public.booking_services (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
@@ -14,7 +17,7 @@ create table if not exists public.booking_services (
 );
 
 insert into public.booking_services (name, price_usd, duration_minutes)
-values ('Cejas', 0.50, 15), ('Pelo', 5.00, 40), ('Barba', 1.00, 15)
+values ('Cejas', 0.50, 60), ('Pelo', 5.00, 60), ('Barba', 1.00, 60)
 on conflict (name) do update set
   price_usd = excluded.price_usd,
   duration_minutes = excluded.duration_minutes,
@@ -144,6 +147,8 @@ declare
   today date := (now() at time zone 'America/Caracas')::date;
   duration_minutes integer;
   service_price numeric(10,2);
+  service_names text[];
+  matched_services integer;
   appointment public.booking_appointments;
   active_for_phone integer;
 begin
@@ -154,11 +159,17 @@ begin
     raise exception 'Datos de reserva inválidos' using errcode = '22023';
   end if;
 
-  select bs.duration_minutes, bs.price_usd
-  into duration_minutes, service_price
+  service_names := array(select trim(name) from unnest(string_to_array(p_service, ' + ')) name);
+  duration_minutes := 60;
+  select count(*), coalesce(sum(bs.price_usd), 0)
+  into matched_services, service_price
   from public.booking_services bs
-  where bs.name = trim(p_service) and bs.active = true;
-  if duration_minutes is null then
+  where bs.name = any(service_names) and bs.active = true;
+  if matched_services <> cardinality(service_names)
+      or cardinality(service_names) <> (
+        select count(distinct name)
+        from unnest(service_names) as names(name)
+      ) then
     raise exception 'Servicio no disponible' using errcode = '22023';
   end if;
 
@@ -191,9 +202,9 @@ begin
   local_start := p_start at time zone 'America/Caracas';
   if local_start::date < today or local_start::date > today + 6
       or extract(isodow from local_start) = 7
-      or local_start::time < time '09:00'
-      or local_start + make_interval(mins => duration_minutes) > local_start::date + time '19:00'
-      or extract(minute from local_start)::integer % 15 <> 0
+      or local_start::time < time '06:00'
+      or local_start + make_interval(mins => duration_minutes) > local_start::date + time '22:00'
+      or extract(minute from local_start)::integer <> 0
       or extract(second from local_start) <> 0
       or p_start <= now() then
     raise exception 'Horario fuera de atención' using errcode = '22023';
@@ -304,6 +315,14 @@ begin
   if p_start is null or p_end is null or p_end <= p_start or p_start <= clock_timestamp() then
     raise exception 'Bloqueo inválido' using errcode = '22023';
   end if;
+  if (p_start at time zone 'America/Caracas')::time < time '06:00'
+      or (p_end at time zone 'America/Caracas')::time > time '22:00'
+      or extract(minute from (p_start at time zone 'America/Caracas')) <> 0
+      or extract(minute from (p_end at time zone 'America/Caracas')) <> 0
+      or extract(second from (p_start at time zone 'America/Caracas')) <> 0
+      or extract(second from (p_end at time zone 'America/Caracas')) <> 0 then
+    raise exception 'Bloqueo fuera del horario de atención' using errcode = '22023';
+  end if;
 
   if exists (
     select 1 from public.booking_appointments b
@@ -319,6 +338,81 @@ begin
   return block_id;
 exception
   when exclusion_violation then raise exception 'El bloqueo se solapa con otro bloqueo' using errcode = '23P01';
+end;
+$$;
+
+create or replace function public.booking_admin_create_manual(
+  p_service text,
+  p_start timestamptz,
+  p_name text,
+  p_phone text,
+  p_payment_method text,
+  p_payment_reference text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  role_value text;
+  duration_minutes integer;
+  service_price numeric(10,2);
+  local_start timestamp;
+  service_names text[];
+  matched_services integer;
+  appointment_id uuid;
+begin
+  select sp.role into role_value
+  from public.staff_profiles sp
+  where sp.id = auth.uid() and sp.active = true;
+  if role_value is null then raise exception 'Acceso denegado' using errcode = '42501'; end if;
+
+  service_names := array(select trim(name) from unnest(string_to_array(p_service, ' + ')) name);
+  duration_minutes := 60;
+  select count(*), coalesce(sum(bs.price_usd), 0)
+  into matched_services, service_price
+  from public.booking_services bs
+  where bs.name = any(service_names) and bs.active = true;
+  if matched_services <> cardinality(service_names)
+      or cardinality(service_names) <> (
+        select count(distinct name)
+        from unnest(service_names) as names(name)
+      )
+      or p_start is null
+      or p_name is null or length(trim(p_name)) not between 2 and 100
+      or p_phone is null or length(trim(p_phone)) not between 7 and 25
+      or trim(p_phone) !~ '^[+0-9 ()-]+$'
+      or p_payment_method not in ('Pago móvil', 'Efectivo')
+      or (p_payment_method = 'Pago móvil' and (p_payment_reference is null or length(trim(p_payment_reference)) not between 1 and 100)) then
+    raise exception 'Datos de cita inválidos' using errcode = '22023';
+  end if;
+
+  local_start := p_start at time zone 'America/Caracas';
+  if extract(isodow from local_start) = 7
+      or local_start::time < time '06:00'
+      or local_start + make_interval(mins => duration_minutes) > local_start::date + time '22:00'
+      or extract(minute from local_start) <> 0
+      or extract(second from local_start) <> 0
+      or p_start <= now() then
+    raise exception 'Horario fuera de atención' using errcode = '22023';
+  end if;
+
+  insert into public.booking_appointments (
+    service, starts_at, ends_at, customer_name, customer_phone,
+    status, payment_method, payment_reference, price_usd
+  )
+  values (
+    trim(p_service), p_start, p_start + make_interval(mins => duration_minutes),
+    trim(p_name), trim(p_phone), 'confirmed', p_payment_method,
+    case when p_payment_method = 'Pago móvil' then trim(p_payment_reference) else null end,
+    service_price
+  )
+  returning id into appointment_id;
+  return appointment_id;
+exception
+  when exclusion_violation or unique_violation then
+    raise exception 'El horario ya está ocupado' using errcode = '23P01';
 end;
 $$;
 
@@ -354,7 +448,7 @@ begin
   if role_value <> 'admin' then raise exception 'Acceso denegado' using errcode = '42501'; end if;
   if p_name is null or length(trim(p_name)) not between 2 and 60
       or p_price is null or p_price < 0
-      or p_duration is null or p_duration not between 5 and 240 then
+      or p_duration is null or p_duration <> 60 then
     raise exception 'Servicio inválido' using errcode = '22023';
   end if;
   if p_id is null then
@@ -425,6 +519,7 @@ $$;
 revoke all on function public.booking_admin_list(timestamptz,timestamptz) from public;
 revoke all on function public.booking_admin_set_status(uuid,text) from public;
 revoke all on function public.booking_admin_block(timestamptz,timestamptz,text) from public;
+revoke all on function public.booking_admin_create_manual(text,timestamptz,text,text,text,text) from public;
 revoke all on function public.booking_admin_unblock(uuid) from public;
 revoke all on function public.booking_admin_save_service(uuid,text,numeric,integer,boolean) from public;
 revoke all on function public.booking_admin_services() from public;
@@ -433,6 +528,7 @@ revoke all on function public.push_register(text,text,text) from public;
 grant execute on function public.booking_admin_list(timestamptz,timestamptz) to authenticated;
 grant execute on function public.booking_admin_set_status(uuid,text) to authenticated;
 grant execute on function public.booking_admin_block(timestamptz,timestamptz,text) to authenticated;
+grant execute on function public.booking_admin_create_manual(text,timestamptz,text,text,text,text) to authenticated;
 grant execute on function public.booking_admin_unblock(uuid) to authenticated;
 grant execute on function public.booking_admin_save_service(uuid,text,numeric,integer,boolean) to authenticated;
 grant execute on function public.booking_admin_services() to authenticated;

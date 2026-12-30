@@ -311,7 +311,7 @@ async function loadServices() {
       ? result.map((item) => `
           <article class="service-admin-card">
             <strong>${escapeHtml(item.name)}</strong>
-            <span>${formatCurrency(item.price_usd)} · ${item.duration_minutes} min</span>
+            <span>${formatCurrency(item.price_usd)} · 1 hora completa</span>
             <span>${item.active ? "Activo" : "Inactivo"}</span>
             <button type="button" data-edit-service="${item.id}" data-name="${escapeHtml(item.name)}" data-price="${item.price_usd}" data-duration="${item.duration_minutes}" data-active="${item.active}">Editar</button>
           </article>`).join("")
@@ -366,7 +366,7 @@ async function openManualDialog() {
     if (!Array.isArray(services)) throw new Error("No se pudieron cargar los servicios.");
     const activeServices = services.filter((item) => item.active !== false);
     manualService.innerHTML = activeServices.length
-      ? activeServices.map((item) => `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)} · ${item.duration_minutes} min · ${formatCurrency(item.price_usd)}</option>`).join("")
+      ? activeServices.map((item) => `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)} · ${formatCurrency(item.price_usd)} · 1 hora</option>`).join("")
       : `<option value="">No hay servicios disponibles</option>`;
   } catch (error) {
     manualStatus.textContent = error.message || "No se pudieron cargar los servicios.";
@@ -387,7 +387,8 @@ document.querySelector("#manual-form").addEventListener("submit", async (event) 
   event.preventDefault();
   const name = document.querySelector("#manual-name").value.trim();
   const phone = document.querySelector("#manual-phone").value.trim();
-  const service = document.querySelector("#manual-service").value;
+  const serviceSelect = document.querySelector("#manual-service");
+  const service = Array.from(serviceSelect.selectedOptions).map((option) => option.value).join(" + ");
   const date = document.querySelector("#manual-date").value;
   const time = document.querySelector("#manual-time").value;
   const payment = document.querySelector("#manual-payment").value;

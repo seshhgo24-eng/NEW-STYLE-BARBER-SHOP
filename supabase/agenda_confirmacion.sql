@@ -59,8 +59,7 @@ declare
   duration_minutes integer;
   appointment public.booking_appointments;
 begin
-  duration_minutes := case p_service
-    when 'Pelo' then 40 when 'Cejas' then 15 when 'Barba' then 15 else null end;
+  duration_minutes := 60;
   if p_token is null or duration_minutes is null or p_start is null or p_name is null or p_phone is null
       or length(trim(p_name)) not between 2 and 100
       or length(trim(p_phone)) not between 7 and 25
@@ -82,9 +81,9 @@ begin
   local_start := p_start at time zone 'America/Caracas';
   if local_start::date < today or local_start::date > today + 6
       or extract(isodow from local_start) = 7
-      or local_start::time < time '09:00'
-      or local_start + make_interval(mins => duration_minutes) > local_start::date + time '19:00'
-      or extract(minute from local_start)::integer % 15 <> 0
+      or local_start::time < time '06:00'
+      or local_start + make_interval(mins => duration_minutes) > local_start::date + time '22:00'
+      or extract(minute from local_start)::integer <> 0
       or extract(second from local_start) <> 0
       or p_start <= now() then
     raise exception 'Horario fuera de atención' using errcode = '22023';

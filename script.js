@@ -1,11 +1,12 @@
 let services = [
-  { name: "Cejas", price: 0.5, duration: 15 },
-  { name: "Pelo", price: 5, duration: 40 },
-  { name: "Barba", price: 1, duration: 15 },
+  { name: "Cejas", price: 0.5, duration: 60 },
+  { name: "Pelo", price: 5, duration: 60 },
+  { name: "Barba", price: 1, duration: 60 },
 ];
 
 const state = {
   service: null,
+  selectedServices: [],
   barber: "Ender Sira",
   date: null,
   time: null,
@@ -192,7 +193,7 @@ function renderBookingServices() {
         <button class="booking-service" type="button" data-service-index="${index}">
           <div>
             <strong>${service.name}</strong>
-            <small>${service.duration} min</small>
+            <small>1 hora completa</small>
           </div>
           <span class="price">${formatUsd(service.price)}</span>
         </button>
@@ -202,13 +203,24 @@ function renderBookingServices() {
 
   bookingServices.querySelectorAll(".booking-service").forEach((button) => {
     button.addEventListener("click", () => {
-      bookingServices.querySelectorAll(".booking-service").forEach((item) => item.classList.remove("selected"));
-      button.classList.add("selected");
-      state.service = services[Number(button.dataset.serviceIndex)];
+      const index = Number(button.dataset.serviceIndex);
+      const service = services[index];
+      const alreadySelected = state.selectedServices.some((item) => item.name === service.name);
+      state.selectedServices = alreadySelected
+        ? state.selectedServices.filter((item) => item.name !== service.name)
+        : [...state.selectedServices, service];
+      button.classList.toggle("selected", !alreadySelected);
+      state.service = state.selectedServices.length
+        ? {
+            name: state.selectedServices.map((item) => item.name).join(" + "),
+            price: state.selectedServices.reduce((total, item) => total + item.price, 0),
+            duration: 60,
+          }
+        : null;
       updateSummary();
       updateProgress();
       if (state.date) renderTimes();
-      revealSection(barberSection);
+      if (state.service) revealSection(barberSection);
     });
   });
 }
@@ -311,12 +323,12 @@ function renderTimes() {
   let selectedAvailable = false;
   timeGrid.replaceChildren();
 
-  for (let minutes = 9 * 60; minutes < 19 * 60; minutes += 15) {
+  for (let minutes = 6 * 60; minutes < 22 * 60; minutes += 60) {
     const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
     const start = startTime(state.date, time).getTime();
-    const end = start + state.service.duration * 60000;
+    const end = start + 60 * 60000;
     const overlaps = occupiedSlots.some((slot) => start < Date.parse(slot.ends_at) && end > Date.parse(slot.starts_at));
-    const unavailable = overlaps || start <= Date.now() || minutes + state.service.duration > 19 * 60;
+    const unavailable = overlaps || start <= Date.now();
     const ownSelection = Boolean(state.token && time === selectedTime);
     const button = document.createElement("button");
     button.type = "button";
@@ -656,9 +668,21 @@ async function restoreReservation() {
       restoreStatus.textContent = "Tu reserva anterior ya no está activa.";
       return;
     }
-    const service = services.find((item) => item.name === saved.service);
+    const selectedNames = typeof saved.service === "string"
+      ? saved.service.split(" + ").map((name) => name.trim()).filter(Boolean)
+      : [];
+    const selectedServices = selectedNames
+      .map((name) => services.find((item) => item.name === name))
+      .filter(Boolean);
+    const service = selectedServices.length
+      ? {
+          name: selectedServices.map((item) => item.name).join(" + "),
+          price: selectedServices.reduce((total, item) => total + item.price, 0),
+          duration: 60,
+        }
+      : null;
     const start = new Date(saved.starts_at);
-    if (!service || Number.isNaN(start.getTime()) || typeof saved.customer_name !== "string" ||
+    if (!service || selectedServices.length !== selectedNames.length || Number.isNaN(start.getTime()) || typeof saved.customer_name !== "string" ||
         typeof saved.customer_phone !== "string" || !["held", "pending", "confirmed", "expired", "cancelled"].includes(saved.status)) {
       throw new Error("Respuesta de reserva inválida");
     }
@@ -673,6 +697,7 @@ async function restoreReservation() {
       return;
     }
     state.service = service;
+    state.selectedServices = selectedServices;
     state.date = caracasDate(start);
     const timeParts = new Intl.DateTimeFormat("en-GB", {
       timeZone: "America/Caracas",
@@ -684,7 +709,7 @@ async function restoreReservation() {
     document.querySelector("#customer-name").value = saved.customer_name;
     document.querySelector("#customer-phone").value = saved.customer_phone;
     bookingServices.querySelectorAll("button").forEach((button) => {
-      button.classList.toggle("selected", services[Number(button.dataset.serviceIndex)] === service);
+      button.classList.toggle("selected", state.selectedServices.includes(services[Number(button.dataset.serviceIndex)]));
     });
     dateStrip.querySelectorAll("button").forEach((button) => {
       button.classList.toggle("selected", button.dataset.date === state.date);
